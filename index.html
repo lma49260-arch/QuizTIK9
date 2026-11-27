@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Materi kelas XI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk Audio & Musik Latar Penyemangat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations untuk Maskot & UI */
+        body {
+            background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #e0f2fe 100%);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas Background Interaktif */
+        #interactive-bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Aura Blobs Ambient di Belakang Canvas */
+        .ambient-blob {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(75px);
+            opacity: 0.45;
+            z-index: 0;
+            pointer-events: none;
+            animation: blob-drift 16s ease-in-out infinite alternate;
+        }
+        @keyframes blob-drift {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(35px, -25px) scale(1.08); }
+            100% { transform: translate(-25px, 30px) scale(0.95); }
+        }
+
+        /* 10 Gerakan/Animasi Unik Maskot */
+        @keyframes move-float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        @keyframes move-bounce { 0%, 100% { transform: scale(1, 1) translateY(0); } 40% { transform: scale(1.06, 0.94) translateY(4px); } 70% { transform: scale(0.95, 1.05) translateY(-14px); } }
+        @keyframes move-wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+        @keyframes move-nod { 0%, 100% { transform: translateY(0) rotateX(0deg); } 50% { transform: translateY(6px) scaleY(0.96); } }
+        @keyframes move-spin-joy { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg) scale(1); } }
+        @keyframes move-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+        @keyframes move-pulse-glow { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.4)); } 50% { transform: scale(1.07); filter: drop-shadow(0 0 18px rgba(99, 102, 241, 0.8)); } }
+        @keyframes move-tilt-curious { 0%, 100% { transform: rotate(0deg) translateX(0); } 50% { transform: rotate(10deg) translateX(6px); } }
+        @keyframes move-jump-cheer { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-20px) rotate(-6deg); } 60% { transform: translateY(-12px) rotate(6deg); } }
+        @keyframes move-dizzy { 0%, 100% { transform: skewX(0deg); } 33% { transform: skewX(6deg) translateX(-4px); } 66% { transform: skewX(-6deg) translateX(4px); } }
+
+        .anim-0 { animation: move-float 3s ease-in-out infinite; }
+        .anim-1 { animation: move-bounce 1.4s ease-in-out infinite; }
+        .anim-2 { animation: move-wiggle 2s ease-in-out infinite; }
+        .anim-3 { animation: move-nod 1.8s ease-in-out infinite; }
+        .anim-4 { animation: move-spin-joy 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .anim-5 { animation: move-shake 0.6s ease-in-out; }
+        .anim-6 { animation: move-pulse-glow 2.2s ease-in-out infinite; }
+        .anim-7 { animation: move-tilt-curious 2.5s ease-in-out infinite; }
+        .anim-8 { animation: move-jump-cheer 0.9s ease-out; }
+        .anim-9 { animation: move-dizzy 0.8s ease-in-out; }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 20px 45px -15px rgba(79, 70, 229, 0.14), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Pilihan Jawaban Transition & Hover Shine */
+        .option-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.008);
+            box-shadow: 0 10px 22px -8px rgba(99, 102, 241, 0.25);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        /* Animasi Muncul Kartu */
+        @keyframes card-pop-in {
+            0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card-in {
+            animation: card-pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Elemen Dekorasi Ambient & Canvas Jaringan Interaktif -->
+    <div class="ambient-blob w-80 h-80 bg-indigo-300 top-[-4rem] left-[-4rem]"></div>
+    <div class="ambient-blob w-96 h-96 bg-sky-300 bottom-[-5rem] right-[-4rem]" style="animation-delay: -5s;"></div>
+    <div class="ambient-blob w-72 h-72 bg-purple-200 top-[40%] left-[45%]" style="animation-delay: -10s;"></div>
+    <canvas id="interactive-bg-canvas"></canvas>
+
+    <!-- Navbar / Header -->
+    <header class="w-full glass-panel sticky top-0 z-40 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- Logo Website: logo.jpeg dengan fallback SVG kustom kreatif -->
+                <div class="relative w-11 h-11 rounded-xl overflow-hidden shadow-md border-2 border-brand-500 bg-slate-900 flex items-center justify-center shrink-0">
+                    <img id="site-logo" src="logo.jpeg" alt="Logo Latihan Materi kelas XI" class="w-full h-full object-cover" onerror="handleLogoError(this)">
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-base sm:text-lg text-slate-900 tracking-tight leading-tight">
+                        Latihan Materi kelas XI
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium hidden sm:block">Informatika • Algoritma, Excel & Scratch</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Audio & Status User -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="nav-user-badge" class="hidden px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200">
+                    👋 Evelyn
+                </span>
+                <button id="music-toggle-btn" onclick="toggleMusic()" title="Nyalakan / Matikan Musik Penyemangat" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition border border-slate-200">
+                    <span id="music-icon" class="text-base">🎵</span>
+                    <span id="music-label" class="hidden sm:inline">Musik: Aktif</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kontainer Utama -->
+    <main class="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6">
+        
+        <!-- 1. HALAMAN LOGIN -->
+        <section id="view-login" class="animate-card-in w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 transition-all">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg border-2 border-brand-500 bg-slate-900 flex items-center justify-center">
+                    <img src="logo.jpeg" alt="Logo" class="w-full h-full object-cover" onerror="handleLogoError(this)">
+                </div>
+                <h2 class="font-display font-extrabold text-2xl text-slate-900">Portal Belajar Kelas XI</h2>
+                <p class="text-sm text-slate-500 mt-1">Silakan masuk untuk memulai latihan soal interaktif</p>
+            </div>
+
+            <!-- Pesan Error Login (Pengganti alert) -->
+            <div id="login-error-box" class="hidden mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                <span>⚠️</span>
+                <span id="login-error-text">Username atau password salah!</span>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
+                    <input type="text" id="username" required autocomplete="off" placeholder="Masukkan username..." 
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+                <div>
+                    <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+                    <input type="password" id="password" required placeholder="Masukkan password..." 
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                </div>
+                <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-brand-500/30 transition flex items-center justify-center gap-2 mt-2">
+                    <span>Masuk Sekarang</span>
+                    <span>→</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. HALAMAN MENU AWAL (SELAMAT DATANG EVELYN) -->
+        <section id="view-welcome" class="animate-card-in hidden w-full max-w-lg glass-panel rounded-3xl p-6 sm:p-10 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>Akses Berhasil Diberikan</span>
+            </div>
+
+            <!-- Maskot Sambutan -->
+            <div id="welcome-mascot-container" class="w-28 h-28 mx-auto mb-5 anim-0"></div>
+
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+                Hi Evelyn, Selamat Datang! 🎉
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+                Siap menguji pemahamanmu pada <strong class="text-slate-800">45 Soal Pilihan Ganda</strong>? Urutan soal akan diacak secara otomatis setiap kali kamu memulai!
+            </p>
+
+            <div class="grid grid-cols-3 gap-2.5 my-6 text-left">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs text-slate-400 font-semibold">Total Soal</div>
+                    <div class="font-display font-extrabold text-lg text-slate-800">45 Butir</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs text-slate-400 font-semibold">Sistem</div>
+                    <div class="font-display font-extrabold text-sm sm:text-base text-brand-600 mt-0.5">Auto-Next</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs text-slate-400 font-semibold">Urutan</div>
+                    <div class="font-display font-extrabold text-sm sm:text-base text-amber-600 mt-0.5">Acak 🔀</div>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 active:scale-[0.99] text-white font-display font-extrabold text-base sm:text-lg shadow-xl shadow-brand-500/30 transition flex items-center justify-center gap-3">
+                <span>Mulai Quiz</span>
+                <span class="text-xl">🚀</span>
+            </button>
+        </section>
+
+        <!-- 3. HALAMAN QUIZ INTERAKTIF + KARAKTER ANIMASI -->
+        <section id="view-quiz" class="animate-card-in hidden w-full max-w-5xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                
+                <!-- Kolom Kiri / Atas: Maskot Animasi & Reaksi -->
+                <div class="lg:col-span-4 glass-panel rounded-3xl p-5 flex flex-row lg:flex-col items-center gap-4 sticky top-20 z-20 transition-all duration-300" id="mascot-card-box">
+                    <!-- Wadah Karakter SVG Dinamis -->
+                    <div class="relative shrink-0">
+                        <div id="mascot-wrapper" class="w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 flex items-center justify-center anim-0 transition-transform">
+                            <!-- SVG Maskot di-render lewat JS -->
+                        </div>
+                        <span id="mascot-badge" class="absolute -bottom-1 right-0 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-brand-600 text-white shadow">
+                            Siap!
+                        </span>
+                    </div>
+
+                    <!-- Balon Kata Maskot -->
+                    <div class="flex-1 w-full bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 relative">
+                        <div class="text-[11px] font-bold text-brand-600 uppercase tracking-wider mb-1 flex items-center justify-between">
+                            <span>Byte • Asisten Belajar</span>
+                            <span id="streak-indicator" class="text-amber-600 font-extrabold">🔥 0</span>
+                        </div>
+                        <p id="mascot-speech" class="text-xs sm:text-sm font-semibold text-slate-700 leading-snug">
+                            Ayo Evelyn! Baca soalnya dengan teliti ya, kamu pasti bisa!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan / Bawah: Kartu Soal -->
+                <div class="lg:col-span-8 glass-panel rounded-3xl p-5 sm:p-8 transition-all" id="question-card-box">
+                    <!-- Progress Bar & Info Nomor (Tanpa Tombol Back) -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+                            <span class="px-3 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">
+                                Soal <span id="q-current">1</span> dari <span id="q-total">45</span>
+                            </span>
+                            <span class="text-slate-400 text-xs flex items-center gap-1">
+                                🔒 Otomatis lanjut setelah dijawab
+                            </span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 2.22%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Teks Pertanyaan -->
+                    <div class="mb-6">
+                        <h3 id="question-text" class="font-display font-bold text-lg sm:text-xl text-slate-900 leading-relaxed">
+                            Memuat pertanyaan...
+                        </h3>
+                    </div>
+
+                    <!-- Pilihan Jawaban A, B, C, D -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Tombol opsi di-render lewat JS -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. HALAMAN HASIL SKOR -->
+        <section id="view-result" class="animate-card-in hidden w-full max-w-lg glass-panel rounded-3xl p-6 sm:p-9 text-center">
+            <div id="result-mascot-container" class="w-28 h-28 mx-auto mb-4 anim-1"></div>
+
+            <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200 text-xs font-extrabold uppercase tracking-wider mb-2">
+                Hasil Evaluasi Quiz
+            </span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
+                Hebat, Evelyn!
+            </h2>
+            <p id="result-feedback-msg" class="text-sm text-slate-500 mt-1">
+                Berikut ringkasan hasil pengerjaan latihanmu:
+            </p>
+
+            <!-- Persentase Skor Besar -->
+            <div class="my-6 p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-brand-900 text-white shadow-xl relative overflow-hidden">
+                <div class="text-xs uppercase tracking-widest text-brand-200 font-bold mb-1">Nilai Akhir Kamu</div>
+                <div id="result-percentage" class="font-display font-extrabold text-5xl sm:text-6xl tracking-tight text-white">
+                    100%
+                </div>
+                <div id="result-grade-label" class="mt-2 inline-block px-3 py-0.5 rounded-full bg-white/15 text-xs font-semibold text-brand-100">
+                    Sangat Memuaskan!
+                </div>
+            </div>
+
+            <!-- Statistik Benar & Salah -->
+            <div class="grid grid-cols-2 gap-3 mb-7">
+                <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-800">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">Jawaban Benar</div>
+                    <div class="font-display font-extrabold text-3xl flex items-center justify-center gap-2">
+                        <span>✅</span>
+                        <span id="result-correct-count">0</span>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-200 text-rose-800">
+                    <div class="text-xs font-bold uppercase tracking-wider text-rose-600 mb-1">Jawaban Salah</div>
+                    <div class="font-display font-extrabold text-3xl flex items-center justify-center gap-2">
+                        <span>❌</span>
+                        <span id="result-wrong-count">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Kembali ke Menu Awal (Selamat Datang Evelyn) -->
+            <button onclick="backToWelcomeMenu()" class="w-full py-4 px-6 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-display font-extrabold text-base shadow-lg shadow-brand-500/30 transition flex items-center justify-center gap-2">
+                <span>🏠</span>
+                <span>Kembali ke Menu</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Footer Kecil -->
+    <footer class="relative z-10 py-4 text-center text-xs text-slate-500 font-medium">
+        Latihan Materi kelas XI • Dibuat khusus untuk Evelyn
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================================================
+           0. INTERACTIVE BACKGROUND CANVAS (JARINGAN GRAPH & PARTIKEL REAKTIF)
+           ========================================================================= */
+        const bgCanvas = document.getElementById("interactive-bg-canvas");
+        const bgCtx = bgCanvas.getContext("2d");
+        let particles = [];
+        let burstParticles = [];
+        let pointer = { x: null, y: null, radius: 145 };
+        const techSymbols = ["{ }", "01", "∑", "IF", "fx", "<>", "π", "⚡", "★"];
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            initBgParticles();
+        }
+
+        function initBgParticles() {
+            particles = [];
+            // Jumlah partikel adaptif sesuai ukuran layar (ringan di HP, kaya di Desktop)
+            const area = bgCanvas.width * bgCanvas.height;
+            const count = Math.min(68, Math.max(24, Math.floor(area / 19000)));
+            const palette = ["#6366f1", "#0ea5e9", "#8b5cf6", "#3b82f6", "#10b981"];
+
+            for (let i = 0; i < count; i++) {
+                const isSymbol = i % 6 === 0;
+                particles.push({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    vx: (Math.random() - 0.5) * 0.85,
+                    vy: (Math.random() - 0.5) * 0.85,
+                    size: isSymbol ? 12 : (Math.random() * 3.2 + 2),
+                    color: palette[i % palette.length],
+                    isSymbol: isSymbol,
+                    symbol: techSymbols[i % techSymbols.length],
+                    angle: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        // Efek ledakan partikel saat klik layar atau saat menjawab benar/salah
+        function spawnCanvasBurst(x, y, colorPalette, count = 22) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.3);
+                const speed = Math.random() * 4.5 + 1.8;
+                burstParticles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: Math.random() * 4.5 + 2.5,
+                    color: colorPalette[i % colorPalette.length],
+                    alpha: 1,
+                    decay: Math.random() * 0.02 + 0.016
+                });
+            }
+        }
+
+        function animateBgCanvas() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            // Update & gambar node jaringan
+            for (let i = 0; i < particles.length; i++) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.angle += 0.015;
+
+                // Pantulan tepi layar
+                if (p.x < 0 || p.x > bgCanvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > bgCanvas.height) p.vy *= -1;
+
+                // Interaksi dorong halus & garis magnetik dengan kursor/sentuhan
+                if (pointer.x !== null && pointer.y !== null) {
+                    const dx = pointer.x - p.x;
+                    const dy = pointer.y - p.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < pointer.radius) {
+                        // Tarik/dorong lembut
+                        const force = (pointer.radius - dist) / pointer.radius;
+                        p.x -= (dx / dist) * force * 1.4;
+                        p.y -= (dy / dist) * force * 1.4;
+
+                        // Gambar garis koneksi bercahaya ke kursor
+                        bgCtx.beginPath();
+                        bgCtx.strokeStyle = `rgba(99, 102, 241, ${force * 0.45})`;
+                        bgCtx.lineWidth = 1.4;
+                        bgCtx.moveTo(p.x, p.y);
+                        bgCtx.lineTo(pointer.x, pointer.y);
+                        bgCtx.stroke();
+                    }
+                }
+
+                // Gambar garis koneksi antar node yang berdekatan (konsep Struktur Data Graph)
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                    if (dist < 120) {
+                        const alpha = (1 - dist / 120) * 0.22;
+                        bgCtx.beginPath();
+                        bgCtx.strokeStyle = `rgba(79, 70, 229, ${alpha})`;
+                        bgCtx.lineWidth = 1;
+                        bgCtx.moveTo(p.x, p.y);
+                        bgCtx.lineTo(p2.x, p2.y);
+                        bgCtx.stroke();
+                    }
+                }
+
+                // Render titik node atau simbol kode mengambang
+                if (p.isSymbol) {
+                    bgCtx.save();
+                    bgCtx.translate(p.x, p.y);
+                    bgCtx.rotate(Math.sin(p.angle) * 0.25);
+                    bgCtx.font = "bold 12px Inter, sans-serif";
+                    bgCtx.fillStyle = p.color;
+                    bgCtx.globalAlpha = 0.35;
+                    bgCtx.textAlign = "center";
+                    bgCtx.fillText(p.symbol, 0, 0);
+                    bgCtx.restore();
+                } else {
+                    bgCtx.beginPath();
+                    bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    bgCtx.fillStyle = p.color;
+                    bgCtx.globalAlpha = 0.45;
+                    bgCtx.fill();
+                    bgCtx.globalAlpha = 1;
+                }
+            }
+
+            // Update & gambar partikel ledakan interaktif (burst)
+            for (let k = burstParticles.length - 1; k >= 0; k--) {
+                let bp = burstParticles[k];
+                bp.x += bp.vx;
+                bp.y += bp.vy;
+                bp.vy += 0.08; // gravitasi ringan
+                bp.alpha -= bp.decay;
+
+                if (bp.alpha <= 0) {
+                    burstParticles.splice(k, 1);
+                } else {
+                    bgCtx.beginPath();
+                    bgCtx.arc(bp.x, bp.y, bp.size, 0, Math.PI * 2);
+                    bgCtx.fillStyle = bp.color;
+                    bgCtx.globalAlpha = bp.alpha;
+                    bgCtx.fill();
+                    bgCtx.globalAlpha = 1;
+                }
+            }
+
+            requestAnimationFrame(animateBgCanvas);
+        }
+
+        // Event listener mouse & sentuhan HP untuk background interaktif
+        window.addEventListener("resize", resizeBgCanvas);
+        window.addEventListener("mousemove", (e) => {
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+        });
+        window.addEventListener("mouseleave", () => {
+            pointer.x = null;
+            pointer.y = null;
+        });
+        window.addEventListener("touchmove", (e) => {
+            if (e.touches.length > 0) {
+                pointer.x = e.touches[0].clientX;
+                pointer.y = e.touches[0].clientY;
+            }
+        }, { passive: true });
+        window.addEventListener("touchend", () => {
+            pointer.x = null;
+            pointer.y = null;
+        });
+        window.addEventListener("click", (e) => {
+            spawnCanvasBurst(e.clientX, e.clientY, ["#6366f1", "#38bdf8", "#a855f7"], 10);
+        });
+
+        resizeBgCanvas();
+        animateBgCanvas();
+
+        /* =========================================================================
+           1. LOGO GENERATOR (logo.jpeg Fallback Kreatif & Unik)
+           ========================================================================= */
+        function createCustomLogoDataURI() {
+            // SVG geometris berlapis (Kodenya merepresentasikan Node, Graph, dan XI)
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+                <defs>
+                    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1e1b4b"/>
+                        <stop offset="50%" stop-color="#4338ca"/>
+                        <stop offset="100%" stop-color="#0ea5e9"/>
+                    </linearGradient>
+                    <linearGradient id="accentGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#fde047"/>
+                    </linearGradient>
+                </defs>
+                <rect width="120" height="120" rx="28" fill="url(#bgGrad)"/>
+                <!-- Garis Jaringan Graph -->
+                <path d="M25 32 L60 20 L95 35 L85 88 L35 90 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5"/>
+                <line x1="25" y1="32" x2="85" y2="88" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+                <line x1="95" y1="35" x2="35" y2="90" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+                <!-- Simpul Node -->
+                <circle cx="25" cy="32" r="4.5" fill="#38bdf8"/>
+                <circle cx="60" cy="20" r="4.5" fill="#fde047"/>
+                <circle cx="95" cy="35" r="4.5" fill="#34d399"/>
+                <circle cx="85" cy="88" r="4.5" fill="#f472b6"/>
+                <circle cx="35" cy="90" r="4.5" fill="#a78bfa"/>
+                <!-- Monogram XI -->
+                <text x="60" y="72" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="42" fill="url(#accentGrad)" letter-spacing="-1">XI</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
+
+        function handleLogoError(imgEl) {
+            imgEl.onerror = null;
+            imgEl.src = createCustomLogoDataURI();
+        }
+
+        /* =========================================================================
+           2. BANK DATA 45 SOAL LENGKAP & KUNCI JAWABAN
+           ========================================================================= */
+        const rawQuestions = [
+            { q: "Cara untuk menyimpan dan mengatur data agar lebih mudah digunakan dan efisien disebut...", options: ["Algoritma", "Struktur Data", "Pemrograman", "Database"], answer: 1 },
+            { q: "Struktur data berbentuk network/jaringan yang terdiri dari node (titik) dan edge (garis penghubung) dinamakan...", options: ["Graph", "Tree", "Array", "Linked List"], answer: 0 },
+            { q: "Garis yang menghubungkan dua simpul dalam tree atau graph disebut...", options: ["Node", "Vertex", "Edge", "Root"], answer: 2 },
+            { q: "Simpul/titik paling atas dalam struktur data tree disebut...", options: ["Child Note", "Leaf Node", "Parent Node", "Root Node"], answer: 3 },
+            { q: "Simpul yang berada di bawah parent node dinamakan...", options: ["Child Note", "Leaf Node", "Parent Node", "Root Node"], answer: 0 },
+            { q: "Kombinasi nilai, variabel, operator, dan fungsi yang dievaluasi menjadi sebuah nilai tunggal disebut...", options: ["Variabel", "Ekspresi", "Fungsi", "Literals"], answer: 1 },
+            { q: "Data langsung seperti angka atau string dalam komponen ekspresi dinamakan...", options: ["Operator", "Variabel", "Nilai (literals)", "Fungsi"], answer: 2 },
+            { q: "Tipe data yang hanya memiliki dua nilai, yaitu 1 (true) dan 0 (false), dinamakan...", options: ["Integer", "String", "Float", "Boolean"], answer: 3 },
+            { q: "Manakah yang bukan merupakan operator logika yang disebutkan dalam teks?", options: ["AND", "OR", "NOT", "ADD"], answer: 3 },
+            { q: "Dalam tipe data boolean, angka 1 merepresentasikan nilai...", options: ["False (Salah)", "True (Benar)", "Kosong (Null)", "Error"], answer: 1 },
+            { q: "Serangkaian langkah atau instruksi logis yang disusun secara sistematis untuk menyelesaikan masalah disebut...", options: ["Variabel", "Algoritma", "Data", "Input"], answer: 1 },
+            { q: "Tokoh yang mengemukakan 5 karakteristik utama algoritma adalah……", options: ["Alan Turing", "Donald E. Knuth", "Charles Babbage", "Bill Gates"], answer: 1 },
+            { q: "Hasil atau jawaban yang diberikan oleh algoritma setelah memproses masalah disebut...", options: ["Output", "Input", "Process", "Node"], answer: 0 },
+            { q: "Aplikasi navigasi seperti Google Maps menggunakan algoritma untuk menemukan...", options: ["Tipe data boolean", "Rute tercepat", "Kata kunci pencarian", "Struktur pohon keluarga"], answer: 1 },
+            { q: "Karakteristik algoritma yang menyatakan bahwa setiap langkah harus jelas dan tidak membingungkan dinamakan...", options: ["Finiteness", "Definiteness", "Effectiveness", "Input"], answer: 1 },
+            { q: "Fungsi yang digunakan untuk menghitung total nilai dari sejumlah data numerik secara otomatis adalah...", options: ["AVERAGE", "MAX", "Autosum/SUM", "Count"], answer: 2 },
+            { q: "Fungsi yang digunakan untuk mencari nilai rata-rata dari sekumpulan data adalah...", options: ["MIN", "MAX", "AVERAGE", "COUNTA"], answer: 2 },
+            { q: "Fungsi yang digunakan untuk mencari data dalam tabel secara vertikal adalah...", options: ["HLOOKUP", "VLOOKUP", "XLOOKUP", "IF"], answer: 1 },
+            { q: "Fungsi pada Excel yang digunakan untuk mencari data yang tersusun secara vertikal (tegak) adalah...", options: ["HLOOKUP", "VLOOKUP", "MATCH", "CHOOSE"], answer: 1 },
+            { q: "Jika data dalam tabel tersusun secara horizontal (mendatar), maka fungsi pencarian yang digunakan adalah...", options: ["VLOOKUP", "INDEX", "HLOOKUP", "MATCH"], answer: 2 },
+            { q: "Fungsi yang digunakan untuk mengembalikan suatu nilai dari sederet nilai berdasarkan nomor posisi dalam deretan nilai tersebut adalah...", options: ["MATCH", "VLOOKUP", "CHOOSE", "INDEX"], answer: 2 },
+            { q: "Mengubah data angka menjadi grafik atau diagram agar lebih mudah dibaca dan dipahami disebut...", options: ["Pengolahan Data", "Visualisasi Data", "Pengenalan Pola", "Input Data"], answer: 1 },
+            { q: "Diagram yang berguna untuk menunjukkan proporsi atau persentase bagian dari keseluruhan dinamakan...", options: ["Line Chart", "Scatter Plot", "Pie Chart", "Area Chart"], answer: 2 },
+            { q: "Grafik yang menggabungkan dua jenis grafik (misalnya kolom dan garis) dalam satu tampilan untuk membandingkan dua jenis data sekaligus disebut...", options: ["Pie Chart", "Combo Chart", "Area Chart", "Column Chart"], answer: 1 },
+            { q: "Jenis grafik yang cocok untuk data dengan label panjang karena tampilannya disajikan secara horizontal adalah...", options: ["Bar Chart", "Column Chart", "Pie Chart", "Scatter Plot"], answer: 0 },
+            { q: "Jenis diagram yang digunakan untuk meneliti hubungan atau korelasi antara dua variabel numerik dinamakan...", options: ["Line Chart", "Scatter Plot", "Pie Chart", "Bar Chart"], answer: 1 },
+            { q: "Fungsi yang digunakan untuk menghitung banyaknya data (banyak sel) berdasarkan kondisi tertentu adalah...", options: ["SUMIFS", "COUNTIFS", "INDEX", "MATCH"], answer: 1 },
+            { q: "Pada rumus (sum_range, criteria_range1, criteria1, criteria_range2, criteria2) termasuk…..", options: ["SUMIFS", "COUNTIFS", "INDEX", "MATCH"], answer: 0 },
+            { q: "Fitur Excel yang digunakan untuk mengelola, merangkum data lebih fleksibel yaitu………. ", options: ["Pivot Table", "MATCH", "INDEX", "HLOOKUP"], answer: 0 },
+            { q: "Jika terdapat kondisi lebih dari satu dalam fungsi kalkulasi berkondisi, maka kondisi-kondisi tersebut harus digabungkan dengan menggunakan...", options: ["Operator Logika", "Visualisasi Data", "Diagram Lingkaran", "Peta Jalan"], answer: 0 },
+            { q: "Blok biru pada scratch digunakan untuk………..", options: ["Peristiwa", "Suara", "Gerakan", "Kostum"], answer: 2 },
+            { q: "Blok kuning pada scratch digunakan untuk………..", options: ["Peristiwa", "Suara", "Gerakan", "Kostum"], answer: 0 },
+            { q: "Blok Ungu pada scratch digunakan untuk………..", options: ["Peristiwa", "Suara", "Gerakan", "Kostum"], answer: 3 },
+            { q: "Blok hijau pada scratch digunakan untuk………..", options: ["Operator Matematika", "Suara", "Gerakan", "Kostum"], answer: 0 },
+            { q: "Blok yang digunakan untuk mencakup logika adalah……", options: ["Loop", "Variabel", "If/Else", "Start"], answer: 2 },
+            { q: "Apa yang dimaksud Sprite pada scratch……", options: ["Suara", "Karakter", "Kostum", "Latar Belakang"], answer: 1 },
+            { q: "Blok yang digunakan untuk perulangan yaitu……", options: ["Loop", "Variabel", "If/Else", "Start"], answer: 0 },
+            { q: "Dua platform visual yang disebutkan dalam teks yang digunakan untuk mempelajari pemrograman dan melatih literasi numerik adalah...", options: ["Python dan Java", "Scratch dan Blockly", "HTML dan CSS", "C++ dan Pascal"], answer: 1 },
+            { q: "Teknik dalam pemrograman di mana program besar dibagi menjadi bagian-bagian kecil dinamakan...", options: ["Literasi Numerik", "Modularisasi Program", "Visualisasi Data", "Algoritma Brute-Force"], answer: 1 },
+            { q: "Logika yang jelas dalam penyusunan blok perintah akan memperkuat...", options: ["Ukuran layar komputer", "Struktur program", "Kecepatan koneksi internet", "Jumlah memori RAM"], answer: 1 },
+            { q: "Bagian-bagian kecil hasil pemecahan program dalam modularisasi program biasa disebut sebagai...", options: ["Modul atau fungsi", "Node atau vertex", "Variable atau literal", "Input atau output"], answer: 0 },
+            { q: "Salah satu contoh literasi numerik di lingkungan sekolah adalah…..", options: ["Menghitung kebutuhan listrik dan air setiap bulan dalam satu tahun", "Menghitung tinggi badan siswa", "Mengelola pemasukan dan penyaluran zakat", "Mengumpulkan data dan informasi tentang warga desa"], answer: 0 },
+            { q: "Dalam blockly, blok “if…..do” digunakan untuk………", options: ["Mengulang perintah tanpa henti", "Menyimpan nilai dalam variabel", "Menyusun tampilan grafik program", "Menjalankan perintah jika suatu kondisi terpenuhi"], answer: 3 },
+            { q: "Pernyataan yang benar mengenai modul program adalah……", options: ["Sebuah modul program tidak dapat memanggil modul lainnya", "Modul program yang tidak pernah dipanggil tidak akan di eksekusi", "Modul program yang tidak pernah dipanggil akan tetap di eksekusi", "Modul program menggunakan satu variabel"], answer: 1 },
+            { q: "Contoh penerapan modularisasi program yang mirip dunia nyata adalah……", options: ["Membuat roti dari awal tanpa resep", "Menyelesaikan soal matematika tanpa rumus", "Menyusun resep memasak dengan langkah - langkah kecil", "Menyalin tulisan papan tulis ke buku catatan"], answer: 2 }
+        ];
+
+        /* =========================================================================
+           3. SISTEM MASKOT INTERAKTIF (10 GERAKAN, 10 EKSPRESI BENAR, 10 SALAH)
+           ========================================================================= */
+        // 10 Ekspresi Benar Unik
+        const correctExpressions = [
+            { id: "c0", label: "Jenius!", color: "#10b981", speech: "Keren banget Evelyn! Jawabanmu tepat sasaran! 🎯", moveClass: "anim-8", eyes: "star", mouth: "grin" },
+            { id: "c1", label: "Mantap!", color: "#059669", speech: "Wih, mantap! Logikamu jalan terus nih! 🔥", moveClass: "anim-4", eyes: "happy-arc", mouth: "open-joy" },
+            { id: "c2", label: "Sempurna!", color: "#0ea5e9", speech: "100% akurat! Lanjutkan momentum juara ini! 🏆", moveClass: "anim-1", eyes: "sparkle", mouth: "smile-big" },
+            { id: "c3", label: "Luar Biasa!", color: "#8b5cf6", speech: "Brilian! Materi kelas XI sudah di luar kepala ya! 🧠", moveClass: "anim-6", eyes: "heart", mouth: "grin" },
+            { id: "c4", label: "Top Markotop!", color: "#f59e0b", speech: "Yes! Tepat sekali, Evelyn memang jagoan informatika! ⭐", moveClass: "anim-2", eyes: "wink", mouth: "cat" },
+            { id: "c5", label: "Hebat!", color: "#10b981", speech: "Boom! Benar lagi! Kecepatan berpikir yang luar biasa! ⚡", moveClass: "anim-8", eyes: "happy-arc", mouth: "grin" },
+            { id: "c6", label: "Cerdas!", color: "#06b6d4", speech: "Tepat banget! Teruskan fokus seperti ini ya! ✨", moveClass: "anim-3", eyes: "sparkle", mouth: "smile-big" },
+            { id: "c7", label: "Juara!", color: "#ec4899", speech: "Asik! Poin bertambah lagi buat Evelyn! 🎉", moveClass: "anim-4", eyes: "star", mouth: "open-joy" },
+            { id: "c8", label: "Kilat!", color: "#6366f1", speech: "Tanpa ragu dan langsung benar! Keren abis! 🚀", moveClass: "anim-1", eyes: "wink", mouth: "grin" },
+            { id: "c9", label: "Gokil!", color: "#14b8a6", speech: "Sikat habis semua soalnya Evelyn! Benar lagi! 💪", moveClass: "anim-6", eyes: "heart", mouth: "smile-big" }
+        ];
+
+        // 10 Ekspresi Salah Unik
+        const wrongExpressions = [
+            { id: "w0", label: "Ups!", color: "#ef4444", speech: "Ups, meleset dikit! Lihat jawaban hijaunya buat diingat ya! 💡", moveClass: "anim-5", eyes: "spiral", mouth: "wavy" },
+            { id: "w1", label: "Hampir!", color: "#f43f5e", speech: "Hampir benar kok! Jangan menyerah, masih banyak soal berikutnya! 💪", moveClass: "anim-9", eyes: "sad-brow", mouth: "frown" },
+            { id: "w2", label: "Waduh!", color: "#e11d48", speech: "Waduh kurang tepat, coba perhatikan jawaban yang berwarna hijau! 👀", moveClass: "anim-5", eyes: "shock", mouth: "o-mouth" },
+            { id: "w3", label: "Tetap Semangat!", color: "#f97316", speech: "Nggak apa-apa Evelyn, salah itu bagian dari proses belajar! 🌟", moveClass: "anim-7", eyes: "teary", mouth: "wavy" },
+            { id: "w4", label: "Kurang Tepat!", color: "#ef4444", speech: "Eits, terjebak nih! Perhatikan baik-baik kunci hijaunya ya! 📌", moveClass: "anim-9", eyes: "x-eyes", mouth: "zig" },
+            { id: "w5", label: "Fokus Yuk!", color: "#dc2626", speech: "Tarik napas dulu, baca lebih teliti di soal selanjutnya ya! 🧘‍♀️", moveClass: "anim-3", eyes: "dizzy-dot", mouth: "frown" },
+            { id: "w6", label: "Oh Tidak!", color: "#f43f5e", speech: "Oh tidak, sedikit lagi padahal! Ayo balas di soal berikutnya! 🔥", moveClass: "anim-5", eyes: "shock", mouth: "zig" },
+            { id: "w7", label: "Catatan Baru!", color: "#fb7185", speech: "Simpan jawaban hijaunya di ingatan ya Evelyn! 📝", moveClass: "anim-7", eyes: "sad-brow", mouth: "o-mouth" },
+            { id: "w8", label: "Jangan Menyerah!", color: "#e11d48", speech: "Semangat terus Evelyn! Satu kesalahan kecil nggak menghentikanmu! 🚀", moveClass: "anim-2", eyes: "teary", mouth: "frown" },
+            { id: "w9", label: "Coba Lagi Nanti!", color: "#ef4444", speech: "Kurang pas jawabannya, yuk kejar poin di soal selanjutnya! ⚡", moveClass: "anim-9", eyes: "spiral", mouth: "wavy" }
+        ];
+
+        // 10 Gerakan Idle/Berpikir Saat Membaca Soal
+        const idleMovements = [
+            { moveClass: "anim-0", label: "Berpikir...", speech: "Hmm, kira-kira yang mana ya jawabannya Evelyn? 🤔", eyes: "normal", mouth: "smile" },
+            { moveClass: "anim-1", label: "Semangat!", speech: "Ayo pilih jawaban yang paling tepat menurutmu! ✨", eyes: "sparkle", mouth: "smile" },
+            { moveClass: "anim-2", label: "Fokus!", speech: "Baca setiap pilihan A, B, C, dan D dengan cermat ya! 👀", eyes: "normal", mouth: "cat" },
+            { moveClass: "anim-3", label: "Mengangguk", speech: "Kamu pasti ingat materi ini, percaya diri ya! 💡", eyes: "happy-arc", mouth: "smile" },
+            { moveClass: "anim-6", label: "Energi Penuh", speech: "Fokus penuh! Satu langkah lebih dekat menuju nilai 100%! 🚀", eyes: "sparkle", mouth: "grin" },
+            { moveClass: "anim-7", label: "Penasaran", speech: "Soal menarik nih! Apa jawaban pilihanmu, Evelyn? 🧐", eyes: "wink", mouth: "smile" },
+            { moveClass: "anim-0", label: "Santai", speech: "Jangan terburu-buru, pastikan pilihanmu sudah mantap! 😊", eyes: "normal", mouth: "smile" },
+            { moveClass: "anim-2", label: "Siaga", speech: "Hati-hati dengan pengecoh ya, teliti sebelum klik! 🎯", eyes: "normal", mouth: "o-mouth" },
+            { moveClass: "anim-3", label: "Mendukung", speech: "Aku dukung kamu dari samping sini, ayo Evelyn! 👏", eyes: "happy-arc", mouth: "grin" },
+            { moveClass: "anim-7", label: "Analisis", speech: "Analisis kata kunci pada pertanyaannya ya! 🔍", eyes: "sparkle", mouth: "cat" }
+        ];
+
+        // Generator SVG Karakter Robot/Asisten Belajar "Byte" berdasarkan mata, mulut & warna aura
+        function generateMascotSVG(eyesType = "normal", mouthType = "smile", auraColor = "#6366f1") {
+            let eyesSVG = "";
+            switch(eyesType) {
+                case "star":
+                    eyesSVG = `<text x="41" y="66" font-size="16" text-anchor="middle" fill="#fde047">★</text>
+                               <text x="79" y="66" font-size="16" text-anchor="middle" fill="#fde047">★</text>`;
+                    break;
+                case "heart":
+                    eyesSVG = `<text x="41" y="66" font-size="15" text-anchor="middle" fill="#fb7185">♥</text>
+                               <text x="79" y="66" font-size="15" text-anchor="middle" fill="#fb7185">♥</text>`;
+                    break;
+                case "happy-arc":
+                    eyesSVG = `<path d="M33 62 Q41 52 49 62" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                               <path d="M71 62 Q79 52 87 62" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>`;
+                    break;
+                case "wink":
+                    eyesSVG = `<circle cx="41" cy="60" r="5.5" fill="#38bdf8"/><circle cx="43" cy="58" r="2" fill="#fff"/>
+                               <path d="M71 60 L86 60" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>`;
+                    break;
+                case "sparkle":
+                    eyesSVG = `<circle cx="41" cy="60" r="6" fill="#34d399"/><circle cx="43" cy="58" r="2.2" fill="#fff"/><circle cx="39" cy="62" r="1" fill="#fff"/>
+                               <circle cx="79" cy="60" r="6" fill="#34d399"/><circle cx="81" cy="58" r="2.2" fill="#fff"/><circle cx="77" cy="62" r="1" fill="#fff"/>`;
+                    break;
+                case "x-eyes":
+                    eyesSVG = `<path d="M35 55 L47 65 M47 55 L35 65" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/>
+                               <path d="M73 55 L85 65 M85 55 L73 65" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/>`;
+                    break;
+                case "spiral":
+                    eyesSVG = `<circle cx="41" cy="60" r="6" fill="none" stroke="#fda4af" stroke-width="2.5" stroke-dasharray="4 2"/>
+                               <circle cx="79" cy="60" r="6" fill="none" stroke="#fda4af" stroke-width="2.5" stroke-dasharray="4 2"/>`;
+                    break;
+                case "shock":
+                    eyesSVG = `<circle cx="41" cy="60" r="7" fill="#fff"/><circle cx="41" cy="60" r="2.5" fill="#0f172a"/>
+                               <circle cx="79" cy="60" r="7" fill="#fff"/><circle cx="79" cy="60" r="2.5" fill="#0f172a"/>`;
+                    break;
+                case "sad-brow":
+                    eyesSVG = `<path d="M33 54 L48 58" stroke="#fda4af" stroke-width="2.5" stroke-linecap="round"/>
+                               <circle cx="41" cy="62" r="4.5" fill="#38bdf8"/>
+                               <path d="M87 54 L72 58" stroke="#fda4af" stroke-width="2.5" stroke-linecap="round"/>
+                               <circle cx="79" cy="62" r="4.5" fill="#38bdf8"/>`;
+                    break;
+                case "teary":
+                    eyesSVG = `<path d="M34 61 Q41 66 48 61" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                               <circle cx="34" cy="67" r="2.5" fill="#7dd3fc"/>
+                               <path d="M72 61 Q79 66 86 61" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                               <circle cx="86" cy="67" r="2.5" fill="#7dd3fc"/>`;
+                    break;
+                case "dizzy-dot":
+                    eyesSVG = `<circle cx="41" cy="57" r="4" fill="#fbbf24"/>
+                               <circle cx="79" cy="63" r="4" fill="#fbbf24"/>`;
+                    break;
+                default: // normal
+                    eyesSVG = `<circle cx="41" cy="60" r="5.5" fill="#38bdf8"/><circle cx="43" cy="58" r="2" fill="#ffffff"/>
+                               <circle cx="79" cy="60" r="5.5" fill="#38bdf8"/><circle cx="81" cy="58" r="2" fill="#ffffff"/>`;
+            }
+
+            let mouthSVG = "";
+            switch(mouthType) {
+                case "grin":
+                    mouthSVG = `<path d="M48 73 Q60 85 72 73 Z" fill="#ffffff"/>`;
+                    break;
+                case "open-joy":
+                    mouthSVG = `<path d="M49 72 Q60 88 71 72 Z" fill="#fb7185"/>`;
+                    break;
+                case "smile-big":
+                    mouthSVG = `<path d="M46 72 Q60 84 74 72" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round"/>`;
+                    break;
+                case "cat":
+                    mouthSVG = `<path d="M50 74 Q55 79 60 74 Q65 79 70 74" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>`;
+                    break;
+                case "frown":
+                    mouthSVG = `<path d="M49 79 Q60 70 71 79" fill="none" stroke="#fda4af" stroke-width="3.2" stroke-linecap="round"/>`;
+                    break;
+                case "wavy":
+                    mouthSVG = `<path d="M48 76 Q54 72 60 76 Q66 80 72 76" fill="none" stroke="#fda4af" stroke-width="3" stroke-linecap="round"/>`;
+                    break;
+                case "o-mouth":
+                    mouthSVG = `<circle cx="60" cy="76" r="5" fill="none" stroke="#fda4af" stroke-width="3"/>`;
+                    break;
+                case "zig":
+                    mouthSVG = `<path d="M48 76 L54 73 L60 78 L66 73 L72 76" fill="none" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round"/>`;
+                    break;
+                default: // smile
+                    mouthSVG = `<path d="M50 73 Q60 81 70 73" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>`;
+            }
+
+            return `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                <!-- Aura Belakang -->
+                <circle cx="60" cy="64" r="46" fill="${auraColor}" opacity="0.18"/>
+                <!-- Antena -->
+                <line x1="60" y1="14" x2="60" y2="28" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="60" cy="12" r="6" fill="${auraColor}"/>
+                <!-- Telinga Samping -->
+                <rect x="14" y="50" width="10" height="24" rx="5" fill="#475569"/>
+                <rect x="96" y="50" width="10" height="24" rx="5" fill="#475569"/>
+                <!-- Kepala Robot -->
+                <rect x="22" y="28" width="76" height="66" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+                <!-- Layar Wajah -->
+                <rect x="29" y="38" width="62" height="46" rx="14" fill="#0f172a"/>
+                <!-- Pipi Merona -->
+                <ellipse cx="36" cy="69" rx="4.5" ry="2.5" fill="#f43f5e" opacity="0.55"/>
+                <ellipse cx="84" cy="69" rx="4.5" ry="2.5" fill="#f43f5e" opacity="0.55"/>
+                <!-- Mata & Mulut Dinamis -->
+                ${eyesSVG}
+                ${mouthSVG}
+                <!-- Badan Kecil -->
+                <path d="M42 96 Q60 104 78 96 L82 110 Q60 115 38 110 Z" fill="${auraColor}"/>
+            </svg>`;
+        }
+
+        /* =========================================================================
+           4. SISTEM AUDIO PENYEMANGAT OTOMATIS (Tone.js)
+           ========================================================================= */
+        let isMusicPlaying = false;
+        let bgLoop = null;
+        let bgSynth = null;
+        let sfxSynth = null;
+
+        function initAudioSystem() {
+            if (bgSynth) return;
+            try {
+                // Synthesizer melodi ceria penyemangat belajar
+                bgSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.04, decay: 0.2, sustain: 0.2, release: 0.6 },
+                    volume: -16
+                }).toDestination();
+
+                sfxSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 },
+                    volume: -8
+                }).toDestination();
+
+                // Pola nada semangat (Upbeat Major Arpeggio)
+                const melodyNotes = [
+                    "C5", "E5", "G5", "A5",
+                    "G5", "E5", "D5", "G5",
+                    "A5", "C6", "B5", "G5",
+                    "E5", "G5", "A5", "C6"
+                ];
+                let step = 0;
+
+                bgLoop = new Tone.Loop((time) => {
+                    if (isMusicPlaying && bgSynth) {
+                        const note = melodyNotes[step % melodyNotes.length];
+                        bgSynth.triggerAttackRelease(note, "8n", time);
+                        step++;
+                    }
+                }, "4n");
+
+                Tone.Transport.bpm.value = 126;
+            } catch (err) {
+                console.warn("Audio init menunggu interaksi user:", err);
+            }
+        }
+
+        async function startBackgroundMusic() {
+            try {
+                initAudioSystem();
+                if (Tone.context.state !== "running") {
+                    await Tone.start();
+                }
+                if (!isMusicPlaying) {
+                    isMusicPlaying = true;
+                    Tone.Transport.start();
+                    if (bgLoop && bgLoop.state !== "started") {
+                        bgLoop.start(0);
+                    }
+                }
+                updateMusicUI();
+            } catch (e) {
+                // Browser memblokir autoplay sebelum interaksi pertama; akan otomatis nyala begitu user klik/ketik
+                updateMusicUI();
+            }
+        }
+
+        async function toggleMusic() {
+            initAudioSystem();
+            if (Tone.context.state !== "running") {
+                await Tone.start();
+            }
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                Tone.Transport.pause();
+            } else {
+                isMusicPlaying = true;
+                Tone.Transport.start();
+                if (bgLoop && bgLoop.state !== "started") {
+                    bgLoop.start(0);
+                }
+            }
+            updateMusicUI();
+        }
+
+        function updateMusicUI() {
+            const icon = document.getElementById("music-icon");
+            const label = document.getElementById("music-label");
+            if (isMusicPlaying) {
+                icon.textContent = "🔊";
+                label.textContent = "Musik: Nyala";
+            } else {
+                icon.textContent = "🔇";
+                label.textContent = "Musik: Mati";
+            }
+        }
+
+        function playSFX(type) {
+            try {
+                if (!sfxSynth) initAudioSystem();
+                if (Tone.context.state !== "running") return;
+                const now = Tone.now();
+                if (type === "correct") {
+                    sfxSynth.triggerAttackRelease("C5", "16n", now);
+                    sfxSynth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    sfxSynth.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else if (type === "wrong") {
+                    sfxSynth.triggerAttackRelease("Eb4", "16n", now);
+                    sfxSynth.triggerAttackRelease("C4", "8n", now + 0.12);
+                } else if (type === "finish") {
+                    sfxSynth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "4n", now);
+                }
+            } catch (e) {}
+        }
+
+        /* =========================================================================
+           5. STATE & LOGIKA UTAMA APLIKASI (LOGIN, ACAK SOAL, QUIZ, SKOR)
+           ========================================================================= */
+        let shuffledQuestions = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let streakCount = 0;
+        let isAnsweringLocked = false;
+        let correctExprIdx = 0;
+        let wrongExprIdx = 0;
+
+        // Coba nyalakan musik otomatis saat website dibuka & pada interaksi pertama user
+        window.addEventListener("load", () => {
+            document.getElementById("welcome-mascot-container").innerHTML = generateMascotSVG("star", "grin", "#4f46e5");
+            startBackgroundMusic();
+        });
+
+        // Listener global untuk memastikan musik langsung menyala otomatis saat interaksi pertama jika diblokir browser
+        const unlockAudioOnFirstTouch = () => {
+            if (!isMusicPlaying) {
+                startBackgroundMusic();
+            }
+            document.removeEventListener("click", unlockAudioOnFirstTouch);
+            document.removeEventListener("keydown", unlockAudioOnFirstTouch);
+            document.removeEventListener("touchstart", unlockAudioOnFirstTouch);
+        };
+        document.addEventListener("click", unlockAudioOnFirstTouch);
+        document.addEventListener("keydown", unlockAudioOnFirstTouch);
+        document.addEventListener("touchstart", unlockAudioOnFirstTouch);
+
+        // Fungsi Navigasi View
+        function showView(viewId) {
+            ["view-login", "view-welcome", "view-quiz", "view-result"].forEach(id => {
+                document.getElementById(id).classList.add("hidden");
+            });
+            document.getElementById(viewId).classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Validasi Login (Username: evelyn, Password: evelyn123)
+        function handleLogin(event) {
+            event.preventDefault();
+            startBackgroundMusic();
+
+            const user = document.getElementById("username").value.trim();
+            const pass = document.getElementById("password").value.trim();
+            const errBox = document.getElementById("login-error-box");
+
+            if (user.toLowerCase() === "evelyn" && pass === "evelyn123") {
+                errBox.classList.add("hidden");
+                document.getElementById("nav-user-badge").classList.remove("hidden");
+                showView("view-welcome");
+            } else {
+                errBox.classList.remove("hidden");
+                document.getElementById("login-error-text").textContent = "Username atau Password tidak sesuai! (Coba periksa kembali)";
+            }
+        }
+
+        // Algoritma Fisher-Yates Shuffle agar soal teracak sempurna setiap kali dimulai
+        function shuffleArray(array) {
+            const arr = array.map(item => ({
+                q: item.q,
+                options: [...item.options],
+                answer: item.answer
+            }));
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Memulai Quiz
+        function startQuiz() {
+            startBackgroundMusic();
+            shuffledQuestions = shuffleArray(rawQuestions);
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            streakCount = 0;
+            isAnsweringLocked = false;
+
+            document.getElementById("q-total").textContent = shuffledQuestions.length;
+            updateStreakUI();
+            showView("view-quiz");
+            renderCurrentQuestion();
+        }
+
+        // Update Maskot dengan Gerakan & Ekspresi
+        function setMascotState(svgHTML, moveClass, badgeText, badgeColor, speechText) {
+            const wrapper = document.getElementById("mascot-wrapper");
+            wrapper.innerHTML = svgHTML;
+            // Reset animasi agar animasi baru langsung terpicu ulang
+            wrapper.className = "w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 flex items-center justify-center transition-transform";
+            void wrapper.offsetWidth; // Force reflow
+            wrapper.classList.add(moveClass);
+
+            const badge = document.getElementById("mascot-badge");
+            badge.textContent = badgeText;
+            badge.style.backgroundColor = badgeColor;
+
+            document.getElementById("mascot-speech").textContent = speechText;
+        }
+
+        function updateStreakUI() {
+            document.getElementById("streak-indicator").textContent = `🔥 ${streakCount}`;
+        }
+
+        // Render Soal Aktif
+        function renderCurrentQuestion() {
+            isAnsweringLocked = false;
+            const currentQ = shuffledQuestions[currentIndex];
+            const qNum = currentIndex + 1;
+            const total = shuffledQuestions.length;
+
+            // Update Nomor & Progress
+            document.getElementById("q-current").textContent = qNum;
+            const percent = (qNum / total) * 100;
+            document.getElementById("quiz-progress-bar").style.width = `${percent}%`;
+
+            // Tampilkan Teks Pertanyaan
+            document.getElementById("question-text").textContent = `${qNum}. ${currentQ.q}`;
+
+            // Pilih 1 dari 10 Gerakan Idle Maskot secara bervariasi
+            const idle = idleMovements[currentIndex % idleMovements.length];
+            setMascotState(
+                generateMascotSVG(idle.eyes, idle.mouth, "#6366f1"),
+                idle.moveClass,
+                idle.label,
+                "#4f46e5",
+                idle.speech
+            );
+
+            // Render Opsi A, B, C, D
+            const letters = ["A", "B", "C", "D"];
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            currentQ.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.id = `opt-btn-${idx}`;
+                btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/40 flex items-center gap-3.5 group focus:outline-none";
+                btn.onclick = () => handleSelectOption(idx);
+
+                btn.innerHTML = `
+                    <span id="opt-letter-${idx}" class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-brand-600 group-hover:text-white text-slate-700 font-display font-extrabold text-sm flex items-center justify-center shrink-0 transition">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base font-semibold text-slate-800 leading-snug flex-1">
+                        ${optText}
+                    </span>
+                    <span id="opt-status-${idx}" class="text-lg font-bold hidden"></span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        // Menangani Pilihan Jawaban User -> Merah/Hijau -> Reaksi Maskot -> Otomatis Lanjut
+        function handleSelectOption(selectedIdx) {
+            if (isAnsweringLocked) return;
+            isAnsweringLocked = true;
+
+            const currentQ = shuffledQuestions[currentIndex];
+            const correctIdx = currentQ.answer;
+            const isCorrect = (selectedIdx === correctIdx);
+
+            // Nonaktifkan semua tombol opsi agar tidak bisa diklik ganda
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                if (btn) btn.disabled = true;
+            }
+
+            // Warnai jawaban yang benar menjadi HIJAU
+            const correctBtn = document.getElementById(`opt-btn-${correctIdx}`);
+            const correctLetter = document.getElementById(`opt-letter-${correctIdx}`);
+            const correctStatus = document.getElementById(`opt-status-${correctIdx}`);
+
+            correctBtn.classList.remove("border-slate-200", "bg-white", "hover:border-brand-400", "hover:bg-brand-50/40");
+            correctBtn.classList.add("border-emerald-500", "bg-emerald-50", "shadow-md", "shadow-emerald-500/15");
+            correctLetter.classList.remove("bg-slate-100", "text-slate-700");
+            correctLetter.classList.add("bg-emerald-600", "text-white");
+            correctStatus.textContent = "✅";
+            correctStatus.classList.remove("hidden");
+
+            if (isCorrect) {
+                correctCount++;
+                streakCount++;
+                playSFX("correct");
+
+                // Efek percikan hijau-emas di background & pinggiran kartu
+                const rect = correctBtn.getBoundingClientRect();
+                spawnCanvasBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, ["#10b981", "#34d399", "#fde047", "#0ea5e9"], 28);
+
+                // Ambil ekspresi benar bergilir dari 10 variasi unik
+                const expr = correctExpressions[correctExprIdx % correctExpressions.length];
+                correctExprIdx++;
+
+                setMascotState(
+                    generateMascotSVG(expr.eyes, expr.mouth, expr.color),
+                    expr.moveClass,
+                    expr.label,
+                    expr.color,
+                    expr.speech
+                );
+            } else {
+                wrongCount++;
+                streakCount = 0;
+                playSFX("wrong");
+
+                // Warnai pilihan user yang salah menjadi MERAH
+                const wrongBtn = document.getElementById(`opt-btn-${selectedIdx}`);
+                const wrongLetter = document.getElementById(`opt-letter-${selectedIdx}`);
+                const wrongStatus = document.getElementById(`opt-status-${selectedIdx}`);
+
+                const rect = wrongBtn.getBoundingClientRect();
+                spawnCanvasBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, ["#ef4444", "#fb7185", "#f97316"], 20);
+
+                wrongBtn.classList.remove("border-slate-200", "bg-white", "hover:border-brand-400", "hover:bg-brand-50/40");
+                wrongBtn.classList.add("border-rose-500", "bg-rose-50", "shadow-md", "shadow-rose-500/15");
+                wrongLetter.classList.remove("bg-slate-100", "text-slate-700");
+                wrongLetter.classList.add("bg-rose-600", "text-white");
+                wrongStatus.textContent = "❌";
+                wrongStatus.classList.remove("hidden");
+
+                // Ambil ekspresi salah bergilir dari 10 variasi unik
+                const expr = wrongExpressions[wrongExprIdx % wrongExpressions.length];
+                wrongExprIdx++;
+
+                setMascotState(
+                    generateMascotSVG(expr.eyes, expr.mouth, expr.color),
+                    expr.moveClass,
+                    expr.label,
+                    expr.color,
+                    expr.speech
+                );
+            }
+
+            updateStreakUI();
+
+            // Otomatis pindah ke soal selanjutnya (tanpa tombol kembali) setelah jeda singkat 1.15 detik agar warna & ekspresi terlihat jelas
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < shuffledQuestions.length) {
+                    renderCurrentQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }, 1150);
+        }
+
+        // Menampilkan Hasil Akhir Quiz
+        function finishQuiz() {
+            playSFX("finish");
+            // Rayakan dengan kembang api partikel di background
+            spawnCanvasBurst(window.innerWidth * 0.3, window.innerHeight * 0.35, ["#6366f1", "#10b981", "#f59e0b", "#ec4899"], 35);
+            setTimeout(() => {
+                spawnCanvasBurst(window.innerWidth * 0.7, window.innerHeight * 0.35, ["#0ea5e9", "#34d399", "#fde047", "#8b5cf6"], 35);
+            }, 300);
+
+            const total = shuffledQuestions.length;
+            const percentage = Math.round((correctCount / total) * 100);
+
+            document.getElementById("result-percentage").textContent = `${percentage}%`;
+            document.getElementById("result-correct-count").textContent = correctCount;
+            document.getElementById("result-wrong-count").textContent = wrongCount;
+
+            let gradeLabel = "";
+            let mascotSVG = "";
+            if (percentage >= 85) {
+                gradeLabel = "Luar Biasa! Nilai Sempurna 🌟";
+                mascotSVG = generateMascotSVG("star", "open-joy", "#10b981");
+            } else if (percentage >= 70) {
+                gradeLabel = "Bagus Sekali! Terus Tingkatkan 🚀";
+                mascotSVG = generateMascotSVG("sparkle", "grin", "#6366f1");
+            } else {
+                gradeLabel = "Tetap Semangat Latihan Lagi! 💪";
+                mascotSVG = generateMascotSVG("happy-arc", "smile", "#f59e0b");
+            }
+
+            document.getElementById("result-grade-label").textContent = gradeLabel;
+            document.getElementById("result-mascot-container").innerHTML = mascotSVG;
+
+            showView("view-result");
+        }
+
+        // Tombol Kembali ke Menu Awal ("Hi Evelyn, Selamat Datang!")
+        function backToWelcomeMenu() {
+            document.getElementById("welcome-mascot-container").innerHTML = generateMascotSVG("heart", "grin", "#4f46e5");
+            showView("view-welcome");
+        }
+    </script>
+</body>
+</html>
